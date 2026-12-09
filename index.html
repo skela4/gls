@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080b">
+<title>ROUTE.</title>
+<style>body{background:#07080b;color:#9aa4b2;font:16px system-ui;display:grid;place-items:center;height:100vh;margin:0;text-align:center}</style>
+</head><body><p id="m">Connexion…</p>
+<script>
+// Permanent entry point: the app runs on the home PC behind a tunnel whose address changes
+// on restart. url.json holds the current address (pushed by the PC). The access token is
+// kept only on this device (localStorage), never in this public repo.
+(async () => {
+  const m = document.getElementById('m')
+  const q = new URLSearchParams(location.search).get('token')
+  if (q) { localStorage.setItem('glsToken', q); history.replaceState(null, '', location.pathname) }
+  const token = localStorage.getItem('glsToken')
+  if (!token) { m.textContent = 'Ouvre une fois le lien avec ?token=…'; return }
+  for (;;) {
+    try {
+      const r = await fetch('url.json?t=' + Date.now(), { cache: 'no-store' })
+      const { url } = await r.json()
+      location.replace(url + '/?token=' + encodeURIComponent(token)); return
+    } catch { m.textContent = 'Pas de réseau, nouvel essai…'; await new Promise(r => setTimeout(r, 5000)) }
+  }
+})()
+</script></body></html>
